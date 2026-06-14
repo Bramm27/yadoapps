@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pemilik;
 
+use App\Services\KodeUnitGenerator;
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
 use App\Models\UnitTipe;
@@ -26,11 +27,14 @@ class UnitController extends Controller
         return view('pemilik.unit.create', compact('tipes'));
     }
 
+     public function __construct(
+        private readonly KodeUnitGenerator $kodeGenerator,
+    ) {}
+
     public function store(Request $request)
     {
         $data = $request->validate([
             'unit_tipe_id' => 'required|exists:unit_tipe,id',
-            'kode_unit'    => 'required|string|max:20|unique:units',
             'nama'         => 'required|string|max:100',
             'alamat'       => 'required|string',
             'luas'         => 'required|numeric|min:1',
@@ -40,12 +44,14 @@ class UnitController extends Controller
         ]);
 
         $data['pemilik_id'] = auth()->id();
+        $data['kode_unit']  = $this->kodeGenerator->generate($data['unit_tipe_id']);
 
         Unit::create($data);
 
         return redirect()->route('pemilik.unit.index')
-            ->with('success', 'Unit berhasil ditambahkan.');
+            ->with('success', "Unit berhasil ditambahkan dengan kode {$data['kode_unit']}.");
     }
+
 
     public function show(Unit $unit)
     {
@@ -56,6 +62,10 @@ class UnitController extends Controller
 
     public function edit(Unit $unit)
     {
+        if ($unit->status === 'disewa') {
+            return redirect()->route('pemilik.unit.show', $unit)
+                ->with('error', 'Unit sedang disewa dan tidak dapat diedit.');
+        }
         if ($unit->pemilik_id !== auth()->id()) abort(403);
         $tipes = UnitTipe::all();
         return view('pemilik.unit.edit', compact('unit', 'tipes'));
@@ -63,10 +73,15 @@ class UnitController extends Controller
 
     public function update(Request $request, Unit $unit)
     {
+        if ($unit->status === 'disewa') {
+            return redirect()->route('pemilik.unit.show', $unit)
+                ->with('error', 'Unit sedang disewa dan tidak dapat diedit.');
+        }
+
         if ($unit->pemilik_id !== auth()->id()) abort(403);
+
         $data = $request->validate([
             'unit_tipe_id' => 'required|exists:unit_tipe,id',
-            'kode_unit'    => 'required|string|max:20|unique:units,kode_unit,' . $unit->id,
             'nama'         => 'required|string|max:100',
             'alamat'       => 'required|string',
             'luas'         => 'required|numeric|min:1',
@@ -74,6 +89,11 @@ class UnitController extends Controller
             'deposit'      => 'required|numeric|min:0',
             'deskripsi'    => 'nullable|string',
         ]);
+
+        // Jika tipe berubah, generate kode baru
+        if ($unit->unit_tipe_id != $data['unit_tipe_id']) {
+            $data['kode_unit'] = $this->kodeGenerator->generate($data['unit_tipe_id']);
+        }
 
         $unit->update($data);
 

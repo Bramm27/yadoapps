@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pembayaran extends Model
 {
+    protected $table = 'pembayaran'; // ← tambah ini
+
     protected $fillable = [
         'tagihan_id', 'dikonfirmasi_oleh', 'jumlah_dibayar',
         'denda_dikenakan', 'metode', 'bukti_transfer',

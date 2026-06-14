@@ -9,10 +9,7 @@
 
         <form method="POST" action="{{ route('manajer.unit.store') }}">
             @csrf
-            <div class="grid grid-cols-2 gap-4">
-                <x-form.input name="kode_unit" label="Kode Unit" placeholder="GRP-A01" :required="true" />
-                <x-form.input name="nama" label="Nama Unit" :required="true" />
-            </div>
+            <x-form.input name="nama" label="Nama Unit" :required="true" />
 
             <div class="grid grid-cols-2 gap-4">
                 <x-form.select name="pemilik_id" label="Pemilik" :required="true"

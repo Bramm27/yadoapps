@@ -101,9 +101,14 @@
                         <x-form.input name="tanggal_mulai" label="Tanggal Mulai" type="date" :required="true" />
                         <x-form.input name="tanggal_selesai" label="Tanggal Selesai" type="date" :required="true" />
                         <x-form.input name="harga_sewa_kontrak" label="Harga Sewa (Rp)" type="number"
-                            :value="$permohonan->unit->harga_sewa" :required="true" />
+                            :value="$permohonan->unit->harga_sewa"
+                            readonly
+                            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 text-slate-500 cursor-not-allowed" />
+
                         <x-form.input name="jumlah_deposit" label="Deposit (Rp)" type="number"
-                            :value="$permohonan->unit->deposit" :required="true" />
+                            :value="$permohonan->unit->deposit"
+                            readonly
+                            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 text-slate-500 cursor-not-allowed" />
                         <div class="flex gap-3 mt-2">
                             <button type="submit" class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">Simpan</button>
                             <button type="button" @click="open = false" class="px-4 py-2 bg-slate-100 text-slate-700 text-sm rounded-lg">Batal</button>

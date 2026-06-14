@@ -12,9 +12,20 @@
             <div class="grid grid-cols-2 gap-4">
                 <x-form.select name="unit_id" label="Unit" :required="true"
                     :options="$units->pluck('nama', 'id')->toArray()" :selected="$inspeksi->unit_id" />
+                {{-- BARU --}}
+            @if($inspeksi->kontrak_id)
+                <input type="hidden" name="kontrak_id" value="{{ $inspeksi->kontrak_id }}">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kontrak</label>c
+                    <div class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 text-slate-500">
+                        {{ $inspeksi->kontrak->unit->nama }} - {{ $inspeksi->kontrak->penyewa->name }}
+                    </div>
+                </div>
+            @else
                 <x-form.select name="kontrak_id" label="Kontrak (opsional)"
                     :options="$kontrak->mapWithKeys(fn($k) => [$k->id => $k->unit->nama . ' - ' . $k->penyewa->name])->toArray()"
                     :selected="$inspeksi->kontrak_id" placeholder="Pilih kontrak..." />
+            @endif
             </div>
             <div class="grid grid-cols-2 gap-4">
                 <x-form.input name="tanggal_inspeksi" label="Tanggal Inspeksi" type="date"

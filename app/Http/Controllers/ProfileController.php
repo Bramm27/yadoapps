@@ -6,17 +6,20 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
+     * Pakai view custom yang extend layouts.app
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
+        return view('profile.edit-custom', [
             'user' => $request->user(),
         ]);
     }
@@ -34,27 +37,34 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        $role = auth()->user()->role;
+        return Redirect::route($role . '.profile.edit')->with('success', 'Profile berhasil diupdate.');
+    }
+
+    /**
+     * Ganti password
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password'         => ['required', Password::min(8), 'confirmed'],
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        $role = auth()->user()->role;
+        return Redirect::route($role . '.profile.edit')->with('success', 'Password berhasil diubah.');
     }
 
     /**
      * Delete the user's account.
+     * Dinonaktifkan — pakai soft delete via manajer saja
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        return back()->with('error', 'Penghapusan akun tidak diizinkan. Hubungi manajer.');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manajer;
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
 use App\Models\UnitTipe;
+use App\Services\KodeUnitGenerator;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -30,12 +31,15 @@ class UnitController extends Controller
         return view('manajer.unit.create', compact('tipes', 'pemilik'));
     }
 
+    public function __construct(
+        private readonly KodeUnitGenerator $kodeGenerator,
+    ) {}
+
     public function store(Request $request)
     {
         $data = $request->validate([
             'pemilik_id'   => 'required|exists:users,id',
             'unit_tipe_id' => 'required|exists:unit_tipe,id',
-            'kode_unit'    => 'required|string|max:20|unique:units',
             'nama'         => 'required|string|max:100',
             'alamat'       => 'required|string',
             'luas'         => 'required|numeric|min:1',
@@ -44,10 +48,13 @@ class UnitController extends Controller
             'deskripsi'    => 'nullable|string',
         ]);
 
+        // Generate kode otomatis
+        $data['kode_unit'] = $this->kodeGenerator->generate($data['unit_tipe_id']);
+
         Unit::create($data);
 
         return redirect()->route('manajer.unit.index')
-            ->with('success', 'Unit berhasil ditambahkan.');
+            ->with('success', "Unit berhasil ditambahkan dengan kode {$data['kode_unit']}.");
     }
 
     public function show(Unit $unit)
@@ -58,6 +65,11 @@ class UnitController extends Controller
 
     public function edit(Unit $unit)
     {
+    if ($unit->status === 'disewa') {
+        return redirect()->route('manajer.unit.show', $unit)
+            ->with('error', 'Unit sedang disewa dan tidak dapat diedit.');
+    }
+
         $tipes   = UnitTipe::all();
         $pemilik = User::where('role', 'pemilik')->where('is_active', 1)->get();
         return view('manajer.unit.edit', compact('unit', 'tipes', 'pemilik'));
@@ -65,10 +77,14 @@ class UnitController extends Controller
 
     public function update(Request $request, Unit $unit)
     {
+        if ($unit->status === 'disewa') {
+            return redirect()->route('manajer.unit.show', $unit)
+                ->with('error', 'Unit sedang disewa dan tidak dapat diedit.');
+        }
+
         $data = $request->validate([
             'pemilik_id'   => 'required|exists:users,id',
             'unit_tipe_id' => 'required|exists:unit_tipe,id',
-            'kode_unit'    => 'required|string|max:20|unique:units,kode_unit,' . $unit->id,
             'nama'         => 'required|string|max:100',
             'alamat'       => 'required|string',
             'luas'         => 'required|numeric|min:1',
@@ -78,11 +94,17 @@ class UnitController extends Controller
             'deskripsi'    => 'nullable|string',
         ]);
 
+        // Jika tipe berubah, generate kode baru
+        if ($unit->unit_tipe_id != $data['unit_tipe_id']) {
+            $data['kode_unit'] = $this->kodeGenerator->generate($data['unit_tipe_id']);
+        }
+
         $unit->update($data);
 
         return redirect()->route('manajer.unit.index')
             ->with('success', 'Unit berhasil diupdate.');
     }
+
 
     public function destroy(Unit $unit)
     {

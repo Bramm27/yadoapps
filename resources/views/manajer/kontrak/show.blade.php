@@ -10,7 +10,20 @@
                 <h2 class="text-base font-semibold text-slate-800">{{ $kontrak->nomor_kontrak }}</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Dibuat {{ $kontrak->created_at->format('d M Y') }}</p>
             </div>
-            <x-badge-status :status="$kontrak->status" />
+            <div class="flex items-center gap-2">
+                <x-badge-status :status="$kontrak->status" />
+                {{-- Tombol Download PDF --}}
+                <a href="{{ route('manajer.kontrak.pdf', $kontrak) }}"
+                target="_blank"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
+                        bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h4a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                    </svg>
+                    Download PDF
+                </a>
+            </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 text-sm mb-6">

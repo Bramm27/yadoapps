@@ -30,6 +30,11 @@ $map = [
     'ditahan'           => 'bg-amber-100 text-amber-700',
     'dikembalikan'      => 'bg-emerald-100 text-emerald-700',
     'dipotong'          => 'bg-red-100 text-red-700',
+    // Tambahkan ke $classMap
+    'penyewa'  => 'bg-blue-50 text-blue-700 ring-blue-200',
+    'pemilik'  => 'bg-purple-50 text-purple-700 ring-purple-200',
+    'teknisi'  => 'bg-orange-50 text-orange-700 ring-orange-200',
+    'manajer'  => 'bg-indigo-50 text-indigo-700 ring-indigo-200',
 ];
 @endphp
 

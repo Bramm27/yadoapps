@@ -8,10 +8,7 @@
         <h2 class="text-base font-semibold text-slate-800 mb-6">Form Tambah Unit</h2>
         <form method="POST" action="{{ route('pemilik.unit.store') }}">
             @csrf
-            <div class="grid grid-cols-2 gap-4">
-                <x-form.input name="kode_unit" label="Kode Unit" placeholder="GRP-A01" :required="true" />
-                <x-form.input name="nama" label="Nama Unit" :required="true" />
-            </div>
+            <x-form.input name="nama" label="Nama Unit" :required="true" />
             <x-form.select name="unit_tipe_id" label="Tipe Unit" :required="true"
                 :options="$tipes->pluck('nama', 'id')->toArray()" />
             <x-form.textarea name="alamat" label="Alamat" :required="true" />

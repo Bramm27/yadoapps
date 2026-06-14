@@ -56,6 +56,16 @@
             </button>
         </form>
         @endif
+        {{-- Tombol Edit Listrik & Air --}}
+        @if(in_array($tagihan->status, ['belum_bayar', 'menunggu_konfirmasi']))
+        <div class="mb-4">
+            <a href="{{ route('manajer.tagihan.edit', $tagihan) }}"
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 text-slate-700
+                    text-sm rounded-lg hover:bg-slate-200 transition">
+                Edit Listrik & Air
+            </a>
+        </div>
+        @endif
 
         <div class="mt-4">
             <a href="{{ route('manajer.tagihan.index') }}" class="text-sm text-slate-500 hover:text-slate-700">← Kembali</a>

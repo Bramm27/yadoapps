@@ -40,6 +40,38 @@
         </div>
         @endif
 
+        {{-- Foto Sebelum --}}
+        @php $fotoSebelum = $laporan->foto->where('tipe', 'sebelum'); @endphp
+        @if($fotoSebelum->count())
+        <div class="mb-4">
+            <p class="text-sm text-slate-500 mb-2">Foto Kerusakan (Sebelum)</p>
+            <div class="flex gap-2 flex-wrap">
+                @foreach($fotoSebelum as $foto)
+                <a href="{{ Storage::url($foto->path) }}" target="_blank">
+                    <img src="{{ Storage::url($foto->path) }}"
+                        class="w-24 h-24 object-cover rounded-lg border border-slate-200 hover:opacity-80 transition">
+                </a>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+        {{-- Foto Sesudah --}}
+        @php $fotoSesudah = $laporan->foto->where('tipe', 'sesudah'); @endphp
+        @if($fotoSesudah->count())
+        <div class="mb-4">
+            <p class="text-sm text-slate-500 mb-2">Foto Perbaikan (Sesudah)</p>
+            <div class="flex gap-2 flex-wrap">
+                @foreach($fotoSesudah as $foto)
+                <a href="{{ Storage::url($foto->path) }}" target="_blank">
+                    <img src="{{ Storage::url($foto->path) }}"
+                        class="w-24 h-24 object-cover rounded-lg border border-emerald-200 hover:opacity-80 transition">
+                </a>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         {{-- Assign Teknisi --}}
         @if(in_array($laporan->status, ['dilaporkan', 'ditugaskan']))
         <div class="border-t border-slate-100 pt-4 mt-4" x-data="{ open: false }">

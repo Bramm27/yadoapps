@@ -11,10 +11,15 @@ class LaporanKerusakanController extends Controller
 {
     public function index()
     {
-        $kontrak = Kontrak::where('penyewa_id', auth()->id())->aktif()->first();
+        // Ambil SEMUA kontrak aktif penyewa, bukan hanya yang pertama
+        $kontrakIds = Kontrak::where('penyewa_id', auth()->id())
+            ->aktif()
+            ->pluck('id');
 
-        $laporan = $kontrak
-            ? LaporanKerusakan::where('kontrak_id', $kontrak->id)->latest()->paginate(15)
+        $laporan = $kontrakIds->isNotEmpty()
+            ? LaporanKerusakan::whereIn('kontrak_id', $kontrakIds)
+                ->latest()
+                ->paginate(15)
             : collect();
 
         return view('penyewa.kerusakan.index', compact('laporan'));
@@ -22,21 +27,37 @@ class LaporanKerusakanController extends Controller
 
     public function create()
     {
-        $kontrak = Kontrak::where('penyewa_id', auth()->id())->aktif()->first();
-        if (!$kontrak) return redirect()->route('penyewa.dashboard')->with('error', 'Tidak ada kontrak aktif.');
-        return view('penyewa.kerusakan.create', compact('kontrak'));
+        $kontrakList = Kontrak::where('penyewa_id', auth()->id())
+            ->aktif()
+            ->with('unit')
+            ->get();
+
+        if ($kontrakList->isEmpty()) {
+            return redirect()->route('penyewa.dashboard')
+                ->with('error', 'Tidak ada kontrak aktif.');
+        }
+
+        // Jika hanya 1 kontrak, langsung pakai
+        $kontrak = $kontrakList->count() === 1 ? $kontrakList->first() : null;
+
+        return view('penyewa.kerusakan.create', compact('kontrakList', 'kontrak'));
     }
 
     public function store(Request $request)
     {
-        $kontrak = Kontrak::where('penyewa_id', auth()->id())->aktif()->firstOrFail();
-
         $request->validate([
-            'judul'     => 'required|string|max:150',
-            'deskripsi' => 'required|string',
-            'urgensi'   => 'required|in:rendah,sedang,tinggi,darurat',
-            'foto.*'    => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
+            'kontrak_id' => 'required|exists:kontrak,id',
+            'judul'      => 'required|string|max:150',
+            'deskripsi'  => 'required|string',
+            'urgensi'    => 'required|in:rendah,sedang,tinggi,darurat',
+            'foto.*'     => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        // Pastikan kontrak milik penyewa ini
+        $kontrak = Kontrak::where('id', $request->kontrak_id)
+            ->where('penyewa_id', auth()->id())
+            ->aktif()
+            ->firstOrFail();
 
         $laporan = LaporanKerusakan::create([
             'kontrak_id' => $kontrak->id,
